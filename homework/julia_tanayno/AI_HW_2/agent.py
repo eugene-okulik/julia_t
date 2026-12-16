@@ -50,7 +50,7 @@ tools = [
                     "filename": {
                         "type": "string",
                         "description": "Filename"
-                        }
+                    }
                 },
                 "required": ["filename"]
             }
