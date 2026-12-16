@@ -38,7 +38,7 @@ tools = [
                 "required": ["path", "content"]
             },
         },
-    },
+},
 {
         "type": "function",
         "function": {
@@ -47,36 +47,42 @@ tools = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "filename": {"type": "string",
+                    "filename": {
+                    "type": "string",
                     "description": "Filename"
                     }
                 },
                 "required": ["filename"]
             }
         }
-    }
+}
 ]
+
 
 def read_file(path: str) -> str:
     with open(path, encoding="utf-8") as f:
         return f.read()
+
 
 def write_file(path: str, content: str) -> str:
     with open(path, "w", encoding="utf-8") as f:
         f.write(content)
     return f"Saved {len(content)} characters to {path}"
 
+
 def search_file(filename: str) -> list:
-    #домашняя директория
+    # домашняя директория
     search_directory = Path.home()
-    #ищет во вложенных папках тоже
+    # ищет во вложенных папках тоже
     files = list(search_directory.rglob(filename))
-    #возвращает абсолютный путь
+    # возвращает абсолютный путь
     return [str(file.resolve()) for file in files if file.is_file()]
+
 
 #в вызов функции передаем модель, контекст (вопросы и ответы),тулзы
 def call_llm(messages):
     return client.chat.completions.create(model=MODEL, messages=messages, tools=tools)
+
 
 context = []
 
@@ -100,7 +106,7 @@ while True:
     # answer = response.json()['choices'][0]['message']['content']
     # print(answer)
 
-    #отправляем запрос модели с контекстом и получаем ответ
+    # отправляем запрос модели с контекстом и получаем ответ
     response = call_llm(context)
     message = response.choices[0].message
     answer = message.content
@@ -111,24 +117,24 @@ while True:
     tool_call = message.tool_calls
     if tool_call:
         call = tool_call[0]
-        #сохраняем сообщение модели с запросом на выполнение функции
+        # сохраняем сообщение модели с запросом на выполнение функции
         context.append(message.model_dump(exclude_none=True))
-        #получаем название функции, которую хочет вызвать модель
+        # получаем название функции, которую хочет вызвать модель
         function_name = call.function.name
-        #модель передаёт аргументы в формате JSON, преобразуем в словарь
+        # модель передаёт аргументы в формате JSON, преобразуем в словарь
         args = json.loads(call.function.arguments)
         result = ''
-        #проверяем, какую функцию запросила модель
+        # проверяем, какую функцию запросила модель
         if function_name == "read_file":
             result = read_file(**args)
         elif function_name == "write_file":
             result = write_file(**args)
         elif function_name == "search_file":
             result = search_file(**args)
-        #передаём результат выполнения функции модели
+        # передаём результат выполнения функции модели
         context.append({'role': 'tool', 'content': str(result), 'tool_call_id': call.id})
 
-        #повторно вызываем модель
+        # повторно вызываем модель
         response = call_llm(context)
         message = response.choices[0].message
         answer = message.content
@@ -146,7 +152,7 @@ while True:
 # - А теперь измени эту программу - пусть она еще умеет и умножать два числа
 # - Подскажи, где лежит файл newfile.txt (для проверки: он в папке /Users/julia/new_files)
 
-#Алгоритм:
+# Алгоритм:
 # Отправляем вопрос модели, она получает вопрос и context
 # Модель понимает, что нужно найти файл и вызывает search_file
 # Python ищет файл и получает путь
