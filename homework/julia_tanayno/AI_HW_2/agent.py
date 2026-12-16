@@ -26,7 +26,7 @@ tools = [
             },
         },
     },
-{
+    {
         "type": "function",
         "function": {
             "name": "write_file",
@@ -38,8 +38,8 @@ tools = [
                 "required": ["path", "content"]
             },
         },
-},
-{
+    },
+    {
         "type": "function",
         "function": {
             "name": "search_file",
@@ -48,14 +48,14 @@ tools = [
                 "type": "object",
                 "properties": {
                     "filename": {
-                    "type": "string",
-                    "description": "Filename"
-                    }
+                        "type": "string",
+                        "description": "Filename"
+                        }
                 },
                 "required": ["filename"]
             }
         }
-}
+    }
 ]
 
 
@@ -79,7 +79,7 @@ def search_file(filename: str) -> list:
     return [str(file.resolve()) for file in files if file.is_file()]
 
 
-#в вызов функции передаем модель, контекст (вопросы и ответы),тулзы
+# в вызов функции передаем модель, контекст (вопросы и ответы),тулзы
 def call_llm(messages):
     return client.chat.completions.create(model=MODEL, messages=messages, tools=tools)
 
